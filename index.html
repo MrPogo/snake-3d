@@ -65,6 +65,24 @@
   body { touch-action: none; overscroll-behavior: none; -webkit-touch-callout: none; }
 
   .mobile-btns { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 10px; }
+
+  .dpad { position: fixed; bottom: 32px; left: 32px; z-index: 10; width: 132px; height: 132px; display: none; }
+  .dpad button {
+    position: absolute; width: 52px; height: 52px; border-radius: 12px; border: 1px solid rgba(120, 200, 255, 0.35);
+    background: rgba(15, 20, 40, 0.75); color: #d5ecff; font-size: 26px; cursor: pointer;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    display: flex; align-items: center; justify-content: center; user-select: none;
+  }
+  .dpad button:active { transform: scale(0.92); background: rgba(40, 60, 100, 0.85); }
+  .dpad-up { top: 0; left: 40px; }
+  .dpad-down { bottom: 0; left: 40px; }
+  .dpad-left { top: 40px; left: 0; }
+  .dpad-right { top: 40px; right: 0; }
+
+  @media (pointer: coarse) {
+    .dpad { display: block; }
+  }
   .icon-btn {
     width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(120, 200, 255, 0.3);
     background: rgba(15, 20, 40, 0.72); color: #d5ecff; font-size: 22px; cursor: pointer;
@@ -101,6 +119,13 @@
 <div class="mobile-btns">
   <button class="icon-btn" id="camBtn" title="Cycle camera" aria-label="Cycle camera">&#128247;</button>
   <button class="icon-btn" id="pauseBtn" title="Pause" aria-label="Pause">&#9208;&#65039;</button>
+</div>
+
+<div class="dpad">
+  <button class="dpad-up" data-dir="up" aria-label="Steer up">&#9650;</button>
+  <button class="dpad-down" data-dir="down" aria-label="Steer down">&#9660;</button>
+  <button class="dpad-left" data-dir="left" aria-label="Steer left">&#9664;</button>
+  <button class="dpad-right" data-dir="right" aria-label="Steer right">&#9654;</button>
 </div>
 
 <div class="controls-hint">
@@ -455,6 +480,22 @@
   // Mobile HUD buttons
   document.getElementById('pauseBtn').addEventListener('click', function () { togglePause(); this.blur(); });
   document.getElementById('camBtn').addEventListener('click', function () { if (started && alive) cycleCamera(); this.blur(); });
+
+  // Mobile: D-pad buttons
+  document.querySelectorAll('.dpad button').forEach(function (btn) {
+    btn.addEventListener('touchstart', function (e) {
+      e.preventDefault();
+      if (!started || !alive || paused) return;
+      var dir = btn.dataset.dir;
+      var gx = 0, gz = 0;
+      if (dir === 'up') gz = -1;
+      else if (dir === 'down') gz = 1;
+      else if (dir === 'left') gx = -1;
+      else if (dir === 'right') gx = 1;
+      queueDir(gx, gz);
+      btn.blur();
+    }, { passive: false });
+  });
 
   // Mobile: swipe to steer. Swipe vector is mapped to grid axes relative to
   // the camera azimuth, so "up" always means away-from-you on screen.
