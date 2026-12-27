@@ -1,2 +1,4 @@
 .unsloth_sandbox/  
 unsloth-tmp/  
+.unsloth_sandbox  
+transcript-*.md  

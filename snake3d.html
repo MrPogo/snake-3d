@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Snake 3D (build 3)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Snake 3D (build 4)</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0e1a; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
@@ -61,6 +61,30 @@
     border-radius: 5px; padding: 2px 7px; font-family: inherit; color: #d5ecff; font-size: 11px;
   }
   #pauseScreen h1 { font-size: 40px; background: linear-gradient(135deg, #ffd166, #ff6b7a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+  body { touch-action: none; overscroll-behavior: none; -webkit-touch-callout: none; }
+
+  .mobile-btns { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 10px; }
+  .icon-btn {
+    width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(120, 200, 255, 0.3);
+    background: rgba(15, 20, 40, 0.72); color: #d5ecff; font-size: 22px; cursor: pointer;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+  }
+  .icon-btn:active { transform: scale(0.92); background: rgba(40, 60, 100, 0.85); }
+
+  @media (max-width: 600px) {
+    .hud { padding: 8px 12px; top: 10px; left: 10px; }
+    .hud .row { gap: 14px; }
+    .hud .value { font-size: 20px; }
+    .hud .label { font-size: 9px; }
+    .controls-hint { font-size: 10px; bottom: 8px; padding: 6px 12px; max-width: 94vw; }
+    .mobile-btns { top: 10px; right: 10px; }
+    .icon-btn { width: 46px; height: 46px; font-size: 19px; }
+    .overlay h1 { font-size: 36px; }
+    .overlay h2 { font-size: 28px; }
+    .overlay p { font-size: 13px; padding: 0 16px; }
+  }
 </style>
 </head>
 <body>
@@ -71,17 +95,22 @@
     <div><div class="label">High Score</div><div class="value high" id="bestEl">0</div></div>
   </div>
   <div class="speed" id="speedEl">SPEED 1.0&times;</div>
-  <div class="speed" style="margin-top:2px;opacity:0.6;">build 3 &mdash; cam 45&deg; left</div>
+  <div class="speed" style="margin-top:2px;opacity:0.6;">build 4 &mdash; mobile ready</div>
+</div>
+
+<div class="mobile-btns">
+  <button class="icon-btn" id="camBtn" title="Cycle camera" aria-label="Cycle camera">&#128247;</button>
+  <button class="icon-btn" id="pauseBtn" title="Pause" aria-label="Pause">&#9208;&#65039;</button>
 </div>
 
 <div class="controls-hint">
-  <b>WASD / Arrows</b> steer &nbsp;&middot;&nbsp; <b>Space</b> cycle camera &nbsp;&middot;&nbsp; <b>P</b> pause &nbsp;&middot;&nbsp; <b>Drag</b> orbit &nbsp;&middot;&nbsp; <b>Scroll</b> zoom
+  <b>Swipe</b> or <b>WASD / Arrows</b> steer &nbsp;&middot;&nbsp; <b>&#128247;</b> / <b>Space</b> camera &nbsp;&middot;&nbsp; <b>&#9208;&#65039;</b> / <b>P</b> pause &nbsp;&middot;&nbsp; <b>Drag</b> orbit &nbsp;&middot;&nbsp; <b>Scroll</b> zoom
 </div>
 
 <div class="overlay" id="startScreen">
   <h1>Snake 3D</h1>
   <p>Guide the serpent across the neon arena. Devour the glowing orbs to grow longer and faster. Walls and your own tail are fatal.</p>
-  <p style="font-size:13px;"><b>WASD / Arrow Keys</b> to steer &mdash; rapid presses are buffered, so you can chain turns safely.<br><b>Space</b> cycles the camera between 3 views &middot; <b>Drag</b> to orbit &middot; <b>Scroll</b> to zoom &middot; <b>P</b> to pause.</p>
+  <p style="font-size:13px;"><b>Swipe</b> (mobile) or <b>WASD / Arrow Keys</b> to steer &mdash; rapid inputs are buffered, so you can chain turns safely.<br><b>&#128247;</b> button or <b>Space</b> cycles the camera between 3 views &middot; <b>&#9208;&#65039;</b> or <b>P</b> pauses &middot; <b>Drag</b> to orbit &middot; <b>Scroll</b> to zoom.</p>
   <button id="startBtn">Start Game</button>
   <div class="keyhint">or press <kbd>Enter</kbd></div>
 </div>
@@ -133,6 +162,7 @@
 
   var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
   var camTheta = -Math.PI / 4, camPhi = Math.PI * 0.30, camRadius = 32;
+  if (window.innerWidth < window.innerHeight) camRadius = 42; // pull back on portrait screens
   // 3 preset camera views, cycled with Space during play
   var CAM_PRESETS = [
     { theta: -Math.PI / 4,   phi: Math.PI * 0.30, radius: 32 }, // angled isometric, 45° to the left
@@ -143,6 +173,7 @@
   var camTargetTheta = CAM_PRESETS[0].theta,
       camTargetPhi   = CAM_PRESETS[0].phi,
       camTargetRadius = CAM_PRESETS[0].radius;
+  if (window.innerWidth < window.innerHeight) camTargetRadius = 42;
   function cycleCamera() {
     camIndex = (camIndex + 1) % CAM_PRESETS.length;
     var p = CAM_PRESETS[camIndex];
@@ -411,6 +442,37 @@
 
   document.getElementById('startBtn').addEventListener('click', function () { startGame(); this.blur(); });
   document.getElementById('restartBtn').addEventListener('click', function () { startGame(); this.blur(); });
+
+  // Mobile HUD buttons
+  document.getElementById('pauseBtn').addEventListener('click', function () { togglePause(); this.blur(); });
+  document.getElementById('camBtn').addEventListener('click', function () { if (started && alive) cycleCamera(); this.blur(); });
+
+  // Mobile: swipe to steer. Swipe vector is mapped to grid axes relative to
+  // the camera azimuth, so "up" always means away-from-you on screen.
+  var touchStart = null;
+  renderer.domElement.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  window.addEventListener('touchstart', function (e) {
+    if (e.target !== renderer.domElement) return; // let UI buttons work normally
+    var t = e.touches[0];
+    touchStart = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (touchStart) e.preventDefault(); // no page scroll/zoom while swiping
+  }, { passive: false });
+  window.addEventListener('touchend', function (e) {
+    if (!touchStart) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return; // tap, not a swipe
+    var c = Math.cos(camTheta), s = Math.sin(camTheta);
+    var wx = dx * c + dy * s;   // swipe projected onto world XZ plane
+    var wz = -dx * s + dy * c;
+    var gx, gz;
+    if (Math.abs(wx) >= Math.abs(wz)) { gx = wx > 0 ? 1 : -1; gz = 0; }
+    else { gx = 0; gz = wz > 0 ? 1 : -1; }
+    if (started && alive && !paused) queueDir(gx, gz);
+  }, { passive: true });
 
   // Camera orbit (mouse drag + wheel zoom)
   var dragging = false, lastMX = 0, lastMY = 0;
