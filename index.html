@@ -66,22 +66,30 @@
 
   .mobile-btns { position: fixed; top: 16px; right: 16px; z-index: 10; display: flex; gap: 10px; }
 
-  .dpad { position: fixed; bottom: 32px; left: 32px; z-index: 10; width: 132px; height: 132px; display: none; }
+  .dpad {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 10; display: none;
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(3, 52px);
+    gap: 10px;
+  }
   .dpad button {
-    position: absolute; width: 52px; height: 52px; border-radius: 12px; border: 1px solid rgba(120, 200, 255, 0.35);
+    width: 100%; height: 100%; border-radius: 12px; border: 1px solid rgba(120, 200, 255, 0.35);
     background: rgba(15, 20, 40, 0.75); color: #d5ecff; font-size: 26px; cursor: pointer;
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); -webkit-tap-highlight-color: transparent;
     touch-action: manipulation; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
     display: flex; align-items: center; justify-content: center; user-select: none;
   }
   .dpad button:active { transform: scale(0.92); background: rgba(40, 60, 100, 0.85); }
-  .dpad-up { top: 0; left: 40px; }
-  .dpad-down { bottom: 0; left: 40px; }
-  .dpad-left { top: 40px; left: 0; }
-  .dpad-right { top: 40px; right: 0; }
+  .dpad-up { grid-column: 2; grid-row: 1; }
+  .dpad-down { grid-column: 2; grid-row: 3; }
+  .dpad-left { grid-column: 1; grid-row: 2; }
+  .dpad-right { grid-column: 3; grid-row: 2; }
 
   @media (pointer: coarse) {
-    .dpad { display: block; }
+    .dpad { display: grid; }
+    /* move the hint bar out from under the centered d-pad */
+    .controls-hint { bottom: auto; top: 12px; }
   }
 
   /* Hide keyboard-only hints on touch devices */
