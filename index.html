@@ -208,13 +208,9 @@
   scene.fog = new THREE.Fog(0x0b0e1a, 40, 90);
 
   var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
-  var camTheta = -Math.PI / 4, camPhi = Math.PI * 0.30, camRadius = 32;
+  var camTheta = 0, camPhi = 0.25, camRadius = 32;
   var isPortrait = window.innerWidth < window.innerHeight;
-  if (isPortrait) {
-    camTheta = 0;              // top-down view on portrait phones
-    camPhi = 0.25;             // near-vertical
-    camRadius = 48;            // pulled back to fit the arena
-  }
+  if (isPortrait) camRadius = 48; // pulled back to fit the arena
   // 3 preset camera views, cycled with Space during play
   var CAM_PRESETS = [
     { theta: -Math.PI / 4,   phi: Math.PI * 0.30, radius: 32 }, // angled isometric, 45° to the left
@@ -222,14 +218,9 @@
     { theta: Math.PI * 0.72, phi: Math.PI * 0.46, radius: 24 }  // low dramatic side view
   ];
   var camIndex = 0;
-  var camTargetTheta = CAM_PRESETS[0].theta,
-      camTargetPhi   = CAM_PRESETS[0].phi,
-      camTargetRadius = CAM_PRESETS[0].radius;
-  if (isPortrait) {
-    camTargetTheta = 0;
-    camTargetPhi = 0.25;
-    camTargetRadius = 48;
-  }
+  var camTargetTheta = camTheta,
+      camTargetPhi   = camPhi,
+      camTargetRadius = camRadius;
   function cycleCamera() {
     camIndex = (camIndex + 1) % CAM_PRESETS.length;
     var p = CAM_PRESETS[camIndex];
