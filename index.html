@@ -207,6 +207,70 @@
   scene.background = new THREE.Color(0x0b0e1a);
   scene.fog = new THREE.Fog(0x0b0e1a, 40, 90);
 
+  var starPositions = new Float32Array(600 * 3);
+  var starColors = new Float32Array(600 * 3);
+  var starGlowData = [];
+  var starPalette = [
+    new THREE.Color(0xffffff), new THREE.Color(0xffffff),
+    new THREE.Color(0xd9e8ff), new THREE.Color(0xa9c8ff),
+    new THREE.Color(0xffe6bf), new THREE.Color(0xffc27a),
+    new THREE.Color(0xff9b82)
+  ];
+  for (var i = 0; i < starPositions.length; i += 3) {
+    var y = Math.random() * 2 - 1;
+    var angle = Math.random() * Math.PI * 2;
+    var ring = Math.sqrt(1 - y * y) * 120;
+    starPositions[i] = Math.cos(angle) * ring;
+    starPositions[i + 1] = y * 120;
+    starPositions[i + 2] = Math.sin(angle) * ring;
+    var starColor = starPalette[Math.floor(Math.random() * starPalette.length)];
+    starColors[i] = starColor.r;
+    starColors[i + 1] = starColor.g;
+    starColors[i + 2] = starColor.b;
+    if (Math.random() < 0.07) {
+      starGlowData.push({
+        x: starPositions[i], y: starPositions[i + 1], z: starPositions[i + 2],
+        color: starColor
+      });
+    }
+  }
+  var starGeometry = new THREE.BufferGeometry();
+  starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+  starGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+  var starMaterial = new THREE.PointsMaterial({
+    color: 0xffffff, size: 2, sizeAttenuation: false, vertexColors: true,
+    transparent: true, opacity: 0.75, depthWrite: false, fog: false
+  });
+  scene.add(new THREE.Points(starGeometry, starMaterial));
+
+  var glowCanvas = document.createElement('canvas');
+  glowCanvas.width = 64;
+  glowCanvas.height = 64;
+  var glowContext = glowCanvas.getContext('2d');
+  var glowGradient = glowContext.createRadialGradient(32, 32, 0, 32, 32, 32);
+  glowGradient.addColorStop(0, 'rgba(255,255,255,0.9)');
+  glowGradient.addColorStop(0.18, 'rgba(255,255,255,0.4)');
+  glowGradient.addColorStop(1, 'rgba(255,255,255,0)');
+  glowContext.fillStyle = glowGradient;
+  glowContext.fillRect(0, 0, 64, 64);
+  var glowTexture = new THREE.CanvasTexture(glowCanvas);
+  var starPulses = [];
+  starGlowData.forEach(function (star) {
+    var sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTexture, color: star.color, transparent: true,
+      opacity: 0.2, blending: THREE.AdditiveBlending,
+      depthWrite: false, fog: false
+    }));
+    sprite.position.set(star.x, star.y, star.z);
+    sprite.scale.set(3, 3, 1);
+    scene.add(sprite);
+    starPulses.push({
+      sprite: sprite, baseScale: 3,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.0007 + Math.random() * 0.001
+    });
+  });
+
   var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
   var camTheta = 0, camPhi = 0.25, camRadius = 32;
   var isPortrait = window.innerWidth < window.innerHeight;
@@ -615,6 +679,14 @@
     }
 
     updateParticles(dt);
+
+    for (var j = 0; j < starPulses.length; j++) {
+      var star = starPulses[j];
+      var pulse = 0.5 + 0.5 * Math.sin(now * star.speed + star.phase);
+      var glowScale = star.baseScale * (0.8 + pulse * 0.5);
+      star.sprite.scale.set(glowScale, glowScale, 1);
+      star.sprite.material.opacity = 0.12 + pulse * 0.3;
+    }
 
     // Smoothly ease camera toward target angle, then place on orbit sphere
     var ease = Math.min(1, dt * 6);
