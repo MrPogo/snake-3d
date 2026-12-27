@@ -83,6 +83,9 @@
   @media (pointer: coarse) {
     .dpad { display: block; }
   }
+
+  /* Hide keyboard-only hints on touch devices */
+  body.touch .kb-only { display: none; }
   .icon-btn {
     width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(120, 200, 255, 0.3);
     background: rgba(15, 20, 40, 0.72); color: #d5ecff; font-size: 22px; cursor: pointer;
@@ -129,15 +132,15 @@
 </div>
 
 <div class="controls-hint">
-  <b>Swipe</b> or <b>WASD / Arrows</b> steer &nbsp;&middot;&nbsp; <b>&#128247;</b> / <b>Space</b> camera &nbsp;&middot;&nbsp; <b>&#9208;&#65039;</b> / <b>P</b> pause &nbsp;&middot;&nbsp; <b>Drag</b> orbit &nbsp;&middot;&nbsp; <b>Scroll</b> zoom
+  <b>Swipe</b><span class="kb-only"> or <b>WASD / Arrows</b></span> steer &nbsp;&middot;&nbsp; <b>&#128247;</b><span class="kb-only"> / <b>Space</b></span> camera &nbsp;&middot;&nbsp; <b>&#9208;&#65039;</b><span class="kb-only"> / <b>P</b></span> pause<span class="kb-only"> &nbsp;&middot;&nbsp; <b>Drag</b> orbit &nbsp;&middot;&nbsp; <b>Scroll</b> zoom</span>
 </div>
 
 <div class="overlay" id="startScreen">
   <h1>Snake 3D</h1>
   <p>Guide the serpent across the neon arena. Devour the glowing orbs to grow longer and faster. Walls and your own tail are fatal.</p>
-  <p style="font-size:13px;"><b>Swipe</b> (mobile) or <b>WASD / Arrow Keys</b> to steer &mdash; rapid inputs are buffered, so you can chain turns safely.<br><b>&#128247;</b> button or <b>Space</b> cycles the camera between 3 views &middot; <b>&#9208;&#65039;</b> or <b>P</b> pauses &middot; <b>Drag</b> to orbit &middot; <b>Scroll</b> to zoom.</p>
+  <p style="font-size:13px;"><b>Swipe</b><span class="kb-only"> or <b>WASD / Arrow Keys</b></span> to steer &mdash; rapid inputs are buffered, so you can chain turns safely.<br><b>&#128247;</b> cycles the camera between 3 views &middot; <b>&#9208;&#65039;</b> pauses<span class="kb-only"> &middot; <b>Drag</b> to orbit &middot; <b>Scroll</b> to zoom</span><span class="kb-only">. Use <b>Space</b> / <b>P</b> on a keyboard for the same.</span></p>
   <button id="startBtn">Start Game</button>
-  <div class="keyhint">or press <kbd>Enter</kbd></div>
+  <div class="keyhint kb-only">or press <kbd>Enter</kbd></div>
 </div>
 
 <div class="overlay hidden" id="gameOverScreen">
@@ -145,12 +148,12 @@
   <div class="final">Final Score: <span id="finalScoreEl">0</span></div>
   <div class="newbest hidden" id="newBestEl" style="display:none;">&#9733; New High Score! &#9733;</div>
   <button id="restartBtn">Restart</button>
-  <div class="keyhint">or press <kbd>Enter</kbd></div>
+  <div class="keyhint kb-only">or press <kbd>Enter</kbd></div>
 </div>
 
 <div class="overlay hidden" id="pauseScreen">
   <h1>Paused</h1>
-  <p>Press <b>P</b> to resume</p>
+  <p><span class="kb-only">Press <b>P</b> to </span>Resume with the &#9208;&#65039; button</p>
 </div>
 
 <script>
@@ -480,6 +483,9 @@
   // Mobile HUD buttons
   document.getElementById('pauseBtn').addEventListener('click', function () { togglePause(); this.blur(); });
   document.getElementById('camBtn').addEventListener('click', function () { if (started && alive) cycleCamera(); this.blur(); });
+
+  // Tag touch devices so keyboard-only hints are hidden (see CSS .kb-only)
+  document.body.classList.toggle('touch', window.matchMedia('(pointer: coarse)').matches);
 
   // Mobile: D-pad buttons
   document.querySelectorAll('.dpad button').forEach(function (btn) {
