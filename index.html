@@ -69,12 +69,12 @@
   .dpad {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
     z-index: 10; display: none;
-    width: 176px;  /* 3 x 52px + 2 x 10px gap */
-    height: 176px;
+    width: 168px;  /* 3 x 52px + 2 x 6px gap */
+    height: 168px;
     grid-template-columns: repeat(3, 52px);
     grid-template-rows: repeat(3, 52px);
-    gap: 10px;
-    background: transparent;
+    gap: 6px;
+    background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
     pointer-events: none; /* container itself is click-through; only buttons catch taps */
   }
   .dpad button {
