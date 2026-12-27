@@ -84,6 +84,7 @@
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); -webkit-tap-highlight-color: transparent;
     touch-action: manipulation; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
     display: flex; align-items: center; justify-content: center; user-select: none;
+    position: relative; /* ensure buttons paint above hint */
   }
   .dpad button:active { transform: scale(0.92); background: rgba(40, 60, 100, 0.85); }
   .dpad-up { grid-column: 2; grid-row: 1; }
@@ -93,8 +94,8 @@
 
   @media (pointer: coarse) {
     .dpad { display: grid; }
-    /* move the hint bar out from under the centered d-pad */
-    .controls-hint { bottom: auto; top: 12px; }
+    /* hide the keyboard hint entirely on touch — d-pad is self-explanatory */
+    .controls-hint { display: none; }
   }
 
   /* Hide keyboard-only hints on touch devices (CSS fallback + JS class) */
