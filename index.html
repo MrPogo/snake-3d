@@ -92,8 +92,11 @@
     .controls-hint { bottom: auto; top: 12px; }
   }
 
-  /* Hide keyboard-only hints on touch devices */
+  /* Hide keyboard-only hints on touch devices (CSS fallback + JS class) */
   body.touch .kb-only { display: none; }
+  @media (hover: none) and (pointer: coarse) {
+    .kb-only { display: none; }
+  }
   .icon-btn {
     width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(120, 200, 255, 0.3);
     background: rgba(15, 20, 40, 0.72); color: #d5ecff; font-size: 22px; cursor: pointer;
@@ -492,8 +495,15 @@
   document.getElementById('pauseBtn').addEventListener('click', function () { togglePause(); this.blur(); });
   document.getElementById('camBtn').addEventListener('click', function () { if (started && alive) cycleCamera(); this.blur(); });
 
-  // Tag touch devices so keyboard-only hints are hidden (see CSS .kb-only)
-  document.body.classList.toggle('touch', window.matchMedia('(pointer: coarse)').matches);
+  // Tag touch devices so keyboard-only hints are hidden (see CSS .kb-only).
+  // Covers browsers where pointer:coarse alone is unreliable.
+  var isTouch = window.matchMedia('(pointer: coarse)').matches ||
+                window.matchMedia('(hover: none)').matches ||
+                'ontouchstart' in window;
+  document.body.classList.toggle('touch', isTouch);
+  window.addEventListener('touchstart', function () {
+    document.body.classList.add('touch');
+  }, { once: true, passive: true });
 
   // Mobile: D-pad buttons
   document.querySelectorAll('.dpad button').forEach(function (btn) {
