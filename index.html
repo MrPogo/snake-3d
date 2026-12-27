@@ -162,7 +162,12 @@
 
   var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
   var camTheta = -Math.PI / 4, camPhi = Math.PI * 0.30, camRadius = 32;
-  if (window.innerWidth < window.innerHeight) camRadius = 42; // pull back on portrait screens
+  var isPortrait = window.innerWidth < window.innerHeight;
+  if (isPortrait) {
+    camTheta = 0;              // top-down view on portrait phones
+    camPhi = 0.25;             // near-vertical
+    camRadius = 48;            // pulled back to fit the arena
+  }
   // 3 preset camera views, cycled with Space during play
   var CAM_PRESETS = [
     { theta: -Math.PI / 4,   phi: Math.PI * 0.30, radius: 32 }, // angled isometric, 45° to the left
@@ -173,7 +178,11 @@
   var camTargetTheta = CAM_PRESETS[0].theta,
       camTargetPhi   = CAM_PRESETS[0].phi,
       camTargetRadius = CAM_PRESETS[0].radius;
-  if (window.innerWidth < window.innerHeight) camTargetRadius = 42;
+  if (isPortrait) {
+    camTargetTheta = 0;
+    camTargetPhi = 0.25;
+    camTargetRadius = 48;
+  }
   function cycleCamera() {
     camIndex = (camIndex + 1) % CAM_PRESETS.length;
     var p = CAM_PRESETS[camIndex];
